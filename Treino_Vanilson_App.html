@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Treino Vanilson — App</title>
+<style>
+:root{
+  --bg:#0d0f14; --bg2:#151922; --card:#1a1f2b; --card2:#212836;
+  --line:#2b3342; --txt:#eef2f8; --mut:#8b93a5; --mut2:#5f6778;
+  --acc:#c6ff3d; --acc2:#8fd6ff; --warn:#ff6b6b; --ok:#48d597; --gold:#ffcf5c;
+  --pri:#c6ff3d; --sec:#4a7a2a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);color:var(--txt);line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1000px;margin:0 auto;padding:0 14px 60px}
+
+/* HEADER */
+header{position:sticky;top:0;z-index:50;background:rgba(13,15,20,.92);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px 0 10px}
+.hd-in{max-width:1000px;margin:0 auto;padding:0 14px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--acc),#7bd11a);
+  display:grid;place-items:center;color:#0d0f14;font-weight:800;font-size:18px}
+.brand h1{font-size:17px;font-weight:750;letter-spacing:-.3px}
+.brand p{font-size:11.5px;color:var(--mut);margin-top:1px}
+.pills{display:flex;gap:7px;margin-top:12px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:0 0 auto;padding:8px 14px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card);color:var(--mut);font-size:13px;font-weight:650;cursor:pointer;
+  transition:.15s;white-space:nowrap}
+.pill:hover{color:var(--txt);border-color:var(--mut2)}
+.pill.on{background:var(--acc);color:#0d0f14;border-color:var(--acc)}
+.pill small{display:block;font-size:10px;font-weight:600;opacity:.75;margin-top:-2px}
+
+/* BLOCK BAR */
+.blockbar{display:flex;gap:6px;margin-top:9px;overflow-x:auto;scrollbar-width:none}
+.blockbar::-webkit-scrollbar{display:none}
+.bblk{flex:1;min-width:82px;padding:7px 8px;border-radius:11px;border:1px solid var(--line);
+  background:var(--bg2);cursor:pointer;text-align:center;transition:.15s}
+.bblk .bt{font-size:12px;font-weight:750}
+.bblk .bs{font-size:10px;color:var(--mut);margin-top:1px}
+.bblk.on{border-color:var(--acc2);background:linear-gradient(180deg,#1c2740,#151922)}
+.bblk.on .bt{color:var(--acc2)}
+
+/* DAY META */
+.daymeta{margin:16px 0 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.daymeta h2{font-size:20px;font-weight:780;letter-spacing:-.4px}
+.tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:7px;background:var(--card2);color:var(--mut)}
+.tag.foc{background:rgba(198,255,61,.13);color:var(--acc)}
+.warmup{font-size:12.5px;color:var(--mut);background:var(--bg2);border:1px solid var(--line);
+  border-radius:11px;padding:10px 13px;margin-bottom:14px;display:flex;gap:9px;align-items:flex-start}
+.warmup b{color:var(--txt)}
+
+/* EXERCISE CARD */
+.ex{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;
+  overflow:hidden;transition:.2s}
+.ex.open{border-color:var(--mut2)}
+.ex-head{display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer;user-select:none}
+.ex-ill{width:52px;height:52px;flex:0 0 auto;border-radius:12px;background:var(--bg2);
+  border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+.ex-ill svg{width:100%;height:100%}
+.ex-t{flex:1;min-width:0}
+.ex-t .n{font-size:15px;font-weight:720;letter-spacing:-.2px}
+.ex-t .en{font-size:11.5px;color:var(--mut);font-style:italic}
+.ex-t .eq{display:inline-block;font-size:10px;font-weight:700;color:var(--acc2);
+  background:rgba(143,214,255,.1);padding:2px 7px;border-radius:6px;margin-top:4px}
+.ex-prog{text-align:right;flex:0 0 auto}
+.ex-prog .sr{font-size:15px;font-weight:800;color:var(--acc);white-space:nowrap}
+.ex-prog .rpe{font-size:10.5px;color:var(--mut);margin-top:1px}
+.chev{flex:0 0 auto;color:var(--mut);transition:.25s;margin-left:2px}
+.ex.open .chev{transform:rotate(180deg)}
+
+.ex-body{display:none;border-top:1px solid var(--line);padding:0}
+.ex.open .ex-body{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+
+/* PROG STRIP */
+.pstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line)}
+.pcol{background:var(--bg2);padding:9px 6px;text-align:center}
+.pcol .l{font-size:9.5px;color:var(--mut2);text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+.pcol .v{font-size:14px;font-weight:800;margin-top:2px}
+.pcol .v.acc{color:var(--acc)}
+
+/* TABS */
+.tabs{display:flex;gap:6px;padding:12px 14px 0;flex-wrap:wrap}
+.tab{padding:8px 13px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);
+  color:var(--mut);font-size:12.5px;font-weight:700;cursor:pointer;transition:.15s;display:flex;gap:6px;align-items:center}
+.tab.on{background:var(--card2);color:var(--txt);border-color:var(--mut2)}
+.tab.on.tv{color:var(--acc)}
+.tab.on.tm{color:var(--warn)}
+.tab.on.tp{color:var(--gold)}
+.panel{padding:14px}
+.panel-sec{display:none}
+.panel-sec.on{display:block;animation:fade .2s}
+
+/* EXEC LAYOUT */
+.exec-grid{display:grid;grid-template-columns:170px 1fr;gap:16px}
+@media(max-width:620px){.exec-grid{grid-template-columns:1fr}}
+.anim-box{background:var(--bg2);border:1px solid var(--line);border-radius:13px;padding:10px;
+  display:flex;flex-direction:column;gap:8px}
+.anim-svg{width:100%;aspect-ratio:1;background:radial-gradient(circle at 50% 40%,#1e2534,#12151d);
+  border-radius:10px;overflow:hidden}
+.anim-cap{font-size:10.5px;color:var(--mut);text-align:center}
+.body-box{background:var(--bg2);border:1px solid var(--line);border-radius:13px;padding:10px}
+.body-box svg{width:100%;height:auto;display:block}
+.mus-leg{display:flex;gap:14px;justify-content:center;margin-top:6px;font-size:10.5px}
+.mus-leg span{display:flex;align-items:center;gap:5px;color:var(--mut)}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+.mus-list{margin-top:10px;font-size:12.5px}
+.mus-list .row{display:flex;gap:8px;margin-bottom:4px}
+.mus-list .k{color:var(--mut2);min-width:74px;font-weight:600}
+.mus-list .pri{color:var(--acc);font-weight:700}
+.mus-list .sec{color:var(--acc2)}
+
+h4.blk{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut2);
+  font-weight:800;margin:16px 0 8px;display:flex;align-items:center;gap:7px}
+h4.blk:first-child{margin-top:4px}
+ol.steps{list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:8px 0 8px 34px;font-size:13.5px;
+  border-bottom:1px solid var(--line)}
+ol.steps li:last-child{border:0}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:7px;width:23px;height:23px;
+  border-radius:7px;background:var(--acc);color:#0d0f14;font-weight:800;font-size:12px;display:grid;place-items:center}
+ul.chk{list-style:none}
+ul.chk li{position:relative;padding:7px 0 7px 26px;font-size:13.5px;border-bottom:1px solid var(--line)}
+ul.chk li:last-child{border:0}
+ul.chk li::before{position:absolute;left:0;top:7px;font-size:14px}
+ul.chk.err li::before{content:"✕";color:var(--warn);font-weight:800}
+ul.chk.adj li::before{content:"⚙";}
+ul.chk.safe li::before{content:"🛡";}
+ul.chk li b{color:var(--txt)}
+.breath{background:linear-gradient(135deg,#16202e,#141821);border:1px solid var(--line);
+  border-radius:12px;padding:12px 14px;margin-top:12px;display:flex;gap:12px;align-items:center}
+.breath .ic{font-size:24px}
+.breath .t{font-size:13px}
+.breath .t b{color:var(--acc2)}
+.ytbtn{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:11px 16px;
+  background:#ff0033;color:#fff;border:0;border-radius:11px;font-size:13.5px;font-weight:750;
+  cursor:pointer;text-decoration:none}
+.ytbtn:hover{filter:brightness(1.08)}
+
+/* PROGRESSION PANEL */
+.progtable{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+.progtable th,.progtable td{padding:9px 8px;text-align:center;border-bottom:1px solid var(--line)}
+.progtable th{color:var(--mut2);font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;font-weight:800}
+.progtable td:first-child,.progtable th:first-child{text-align:left;font-weight:700}
+.progtable tr.cur{background:rgba(198,255,61,.06)}
+.progtable tr.cur td:first-child{color:var(--acc)}
+.rule{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+  margin-top:12px;font-size:12.5px;color:var(--mut)}
+.rule b{color:var(--txt)}
+.rule .k{color:var(--acc);font-weight:700}
+.calnote{font-size:11.5px;color:var(--gold);background:rgba(255,207,92,.08);
+  border:1px solid rgba(255,207,92,.2);border-radius:10px;padding:9px 12px;margin-top:10px}
+
+/* FOOTER blocks */
+.foot{margin-top:26px;padding:18px;background:var(--bg2);border:1px solid var(--line);border-radius:16px}
+.foot h3{font-size:14px;margin-bottom:10px}
+.foot p{font-size:12.5px;color:var(--mut);margin-bottom:6px}
+.foot p b{color:var(--txt)}
+.redflag{border-left:3px solid var(--warn);padding-left:12px;margin-top:10px}
+.redflag b{color:var(--warn)}
+.disclaimer{font-size:11px;color:var(--mut2);text-align:center;margin-top:20px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd-in">
+    <div class="brand">
+      <div class="logo">V</div>
+      <div>
+        <h1>Treino Vanilson</h1>
+        <p>12 semanas · periodização por blocos · 4 dias</p>
+      </div>
+    </div>
+    <div class="pills" id="dayPills"></div>
+    <div class="blockbar" id="blockBar"></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="dayMeta"></div>
+  <div id="exList"></div>
+
+  <div class="foot">
+    <h3>Checkpoints do ciclo</h3>
+    <p><b>Fim Sem 4</b> — Bloco 1: cargas confirmadas e subindo? Recuperação e lombar ok?</p>
+    <p><b>Fim Sem 8</b> — Bloco 2: compara cargas com o início. Ganho claro de força.</p>
+    <p><b>Fim Sem 11</b> — Bloco 3: pico do ciclo. Sinaliza fadiga acumulada.</p>
+    <p><b>Sem 12</b> — Deload, depois avaliamos tudo e montamos o próximo ciclo.</p>
+    <div class="redflag">
+      <b>Bandeiras vermelhas — pára e avisa:</b>
+      <p style="margin-top:5px">Dor lombar aguda ou irradiando para a perna, dor articular (não muscular), tontura. Dor muscular tardia é normal.</p>
+    </div>
+  </div>
+
+  <p class="disclaimer">
+    As cargas marcadas <b style="color:var(--gold)">cal</b> são estimativas de calibração — confirma na Semana 1.<br>
+    Ferramenta educativa. Em caso de dor persistente, consulta um profissional de saúde ou um treinador presencial.
+  </p>
+</div>
+
+<script>
+/* ---------- ANIMATIONS (looping SVG per movement pattern) ---------- */
+const ANIM = {
+  legpress:`<svg viewBox="0 0 100 100"><g stroke="#c6ff3d" stroke-width="4" fill="none" stroke-linecap="round">
+    <circle cx="26" cy="42" r="6" fill="#c6ff3d" stroke="none"/>
+    <line x1="26" y1="48" x2="30" y2="66"/>
+    <g><animateTransform attributeName="transform" type="translate" values="0 0;14 0;0 0" dur="2s" repeatCount="indefinite"/>
+    <line x1="30" y1="66" x2="52" y2="60"/><line x1="52" y1="60" x2="70" y2="62"/></g>
+    <rect x="72" y="46" width="6" height="34" rx="2" fill="#8fd6ff" stroke="none">
+    <animateTransform attributeName="transform" type="translate" values="0 0;14 0;0 0" dur="2s" repeatCount="indefinite"/></rect>
+  </g></svg>`,
+  squat:`<svg viewBox="0 0 100 100"><g stroke="#c6ff3d" stroke-width="4" fill="none" stroke-linecap="round">
+    <g><animateTransform attributeName="transform" type="translate" values="0 0;0 16;0 0" dur="2s" repeatCount="indefinite"/>
+    <circle cx="50" cy="26" r="6" fill="#c6ff3d" stroke="none"/>
+    <line x1="50" y1="32" x2="50" y2="52"/>
+    <line x1="42" y1="40" x2="58" y2="40"/></g>
+    <line x1="50" y1="52" x2="42" y2="72"><animate attributeName="y1" values="52;68;52" dur="2s" repeatCount="indefinite"/></line>
+    <line x1="42" y1="72" x2="46" y2="88"/>
+    <line x1="50" y1="52" x2="58" y2="72"><animate attributeName="y1" values="52;68;52" dur="2s" repeatCount="indefinite"/></line>
+    <line x1="58" y1="72" x2="54" y2="88"/>
+  </g></svg>`,
+  legext:`<svg viewBox="0 0 100 100"><g stroke="#c6ff3d" stroke-width="4" fill="none" stroke-linecap="round">
+    <circle cx="34" cy="40" r="6" fill="#c6ff3d" stroke="none"/>
+    <line x1="34" y1="46" x2="34" y2="60"/><line x1="34" y1="60" x2="56" y2="60"/>
+    <g style="transform-origin:56px 60px"><animateTransform attributeName="transform" type="rotate" values="40 56 60;-10 56 60;40 56 60" dur="1.8s" repeatCount="indefinite"/>
+    <line x1="56" y1="60" x2="56" y2="84"/><circle cx="56" cy="86" r="4" fill="#8fd6ff" stroke="none"/></g>
+  </g></svg>`,
+  legcurl:`<svg viewBox="0 0 100 100"><g stroke="#c6ff3d" stroke-width="4" fill="none" stroke-linecap="round">
+    <circle cx="70" cy="46" r="6" fill="#c6ff3d" stroke="none"/>
+    <line x1="30" y1="52" x2="64" y2="52"/>
+    <g style="transform-origin:34px 52px"><animateTransform attributeName="transform" type="rotate" values="10 34 52;80 34 52;10 34 52" dur="1.8s" repeatCount="indefinite"/>
+    <line x1="34" y1="52" x2="34" y2="76"/><circle cx="34" cy="78" r="4" fill="#8fd6ff" stroke="none"/></g>
+  </g></svg>`,
+  calf:`<svg viewBox="0 0 100 100"><g stroke="#c6ff3d" stroke-width="4" fill="none" stroke-linecap="round">
+    <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -12;0 0" dur="1.4s" repeatCount="indefinite"/>
+    <circle cx="50" cy="24" r="6" fill="#c6ff3d" stroke="none"/><line x1="50" y1="30" x2="50" y2="66"/></g>
+    <line x1="50" y1="66" x2="50" y2="82"><animate attributeName="y1" values="66;54;66" dur="1.4s" repeatCount="indefinite"/></line>
+    <line x1="44" y1="84" x2="60" y2="84" stroke="#8fd6ff"/>
+  </g></svg>`,
+  plank:`<svg viewBox="0 0 100 100"><g stroke="#c6ff3d" stroke-width="4" fill="none" stroke-linecap="round">
+    <circle cx="24" cy="58" r="6" fill="#c6ff3d" stroke="none"/>
+    <line x1="30" y1="60" x2="78" y2="66"/>
+    <line x1="34" y1="60" x2="34" y2="80"/><line x1="72" y1="65" x2="74" y2="80"/>
+    <ellipse cx="52" cy="63" rx="26" ry="4" fill="none" stroke="#8fd6ff" stroke-width="2" opacity=".5">
+    <animate attributeName="opacity" values=".2;.6;.2" dur="2.2s" repeatCount="indefinite"/></ellipse>
+  </g></svg>`,
+  benchpress:`<svg viewBox="0 0 100 100"><g stroke="#c6ff3d" stroke-width="4" fill="none" stroke-linecap="round">
+    <line x1="20" y1="66" x2="80" y2="66" stroke="#2b3342" stroke-width="6"/>
+    <circle cx="34" cy="58" r="6" fill="#c6ff3d" stroke="none"/><line x1="40" y1="60" x2="66" y2="62"/>
+    <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -16;0 0" dur="1.7s" repeatCount="indefinite"/>
+    <line x1="52" y1="60" x2="52" y2="42"/><rect x="40" y="36" width="24" height="6" rx="3" fill="#8fd6ff" stroke="none"/></g>
+  </g></svg>`,
+  ohp:`<svg viewBox="0 0 100 100"><g stroke="#c6ff3d" stroke-width="4" fill="none" stroke-linecap="round">
+    <circle cx="50" cy="52" r="6" fill="#c6ff3d" stroke="none"/><line x1="50" y1="58" x2="50" y2="80"/>
+    <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -14;0 0" dur="1.7s" repeatCount="indefinite"/>
+    <line x1="50" y1="58" x2="38" y2="44"/><line x1="50" y1="58" x2="62" y2="44"/>
+    <rect x="30" y="38" width="40" height="6" rx="3" fill="#8fd6ff" stroke="none"/></g>
+  </g></svg>`,
+  lateral:`<svg viewBox="0 0 100 100"><g stroke="#c6ff3d" stroke-width="4" fill="none" stroke-linecap="round">
+    <circle cx="50" cy="34" r="6" fill="#c6ff3d" stroke="none"/><line x1="50" y1="40" x2="50" y2="66"/>
+    <g style="transform-origin:50px 44px"><animateTransform attributeName="transform" type="rotate" values="70 50 44;0 50 44;70 50 44" dur="1.8s" repeatCount="indefinite"/>
+    <line x1="50" y1="44" x2="26" y2="44"/><circle cx="24" cy="44" r="4" fill="#8fd6ff" stroke="none"/></g>
+    <g style="transform-origin:50px 44px"><animateTransform attributeName="transform" type="rotate" values="-70 50 44;0 50 44;-70 50 44" dur="1.8s" repeatCount="indefinite"/>
+    <line x1="50" y1="44" x2="74" y2="44"/><circle cx="76" cy="44" r="4" fill="#8fd6ff" stroke="none"/></g>
+  </g></svg>`,
+  pushdown:`<svg viewBox="0 0 100 100"><g stroke="#c6ff3d" stroke-width="4" fill="none" stroke-linecap="round">
+    <circle cx="50" cy="30" r="6" fill="#c6ff3d" stroke="none"/><line x1="50" y1="36" x2="50" y2="66"/>
+    <line x1="50" y1="46" x2="60" y2="56"/>
+    <g style="transform-origin:60px 56px"><animateTransform attributeName="transform" type="rotate" values="-50 60 56;10 60 56;-50 60 56" dur="1.6s" repeatCount="indefinite"/>
+    <line x1="60" y1="56" x2="60" y2="78"/><rect x="52" y="78" width="16" height="5" rx="2" fill="#8fd6ff" stroke="none"/></g>
+  </g></svg>`,
+  pallof:`<svg viewBox="0 0 100 100"><g stroke="#c6ff3d" stroke-width="4" fill="none" stroke-linecap="round">
+    <circle cx="42" cy="34" r="6" fill="#c6ff3d" stroke="none"/><line x1="42" y1="40" x2="42" y2="70"/>
+    <g><animateTransform attributeName="transform" type="translate" values="0 0;16 0;0 0" dur="1.8s" repeatCount="indefinite"/>
+    <line x1="42" y1="48" x2="64" y2="48"/><rect x="64" y="44" width="6" height="9" rx="2" fill="#8fd6ff" stroke="none"/></g>
+    <line x1="86" y1="20" x2="86" y2="80" stroke="#2b3342" stroke-width="3"/>
+  </g></svg>`,
+  hipthrust:`<svg viewBox="0 0 100 100"><g stroke="#c6ff3d" stroke-width="4" fill="none" stroke-linecap="round">
+    <line x1="20" y1="46" x2="34" y2="46" stroke="#2b3342" stroke-width="6"/>
+    <circle cx="26" cy="42" r="6" fill="#c6ff3d" stroke="none"/>
+    <g><animateTransform attributeName="transform" type="translate" values="0 12;0 0;0 12" dur="1.8s" repeatCount="indefinite"/>
+    <line x1="30" y1="48" x2="58" y2="52"/><rect x="50" y="44" width="20" height="6" rx="3" fill="#8fd6ff" stroke="none"/></g>
+    <line x1="58" y1="52" x2="70" y2="72"/><line x1="70" y1="72" x2="70" y2="84"/>
+  </g></svg>`,
+  hinge:`<svg viewBox="0 0 100 100"><g stroke="#c6ff3d" stroke-width="4" fill="none" stroke-linecap="round">
+    <line x1="50" y1="80" x2="50" y2="84"/>
+    <g style="transform-origin:50px 56px"><animateTransform attributeName="transform" type="rotate" values="0 50 56;62 50 56;0 50 56" dur="2.2s" repeatCount="indefinite"/>
+    <circle cx="50" cy="30" r="6" fill="#c6ff3d" stroke="none"/><line x1="50" y1="36" x2="50" y2="56"/>
+    <line x1="50" y1="42" x2="50" y2="62" stroke="#8fd6ff"/><rect x="42" y="60" width="16" height="5" rx="2" fill="#8fd6ff" stroke="none"/></g>
+    <line x1="50" y1="56" x2="50" y2="80"/>
+  </g></svg>`,
+  birddog:`<svg viewBox="0 0 100 100"><g stroke="#c6ff3d" stroke-width="4" fill="none" stroke-linecap="round">
+    <line x1="34" y1="56" x2="66" y2="56"/>
+    <circle cx="30" cy="54" r="5" fill="#c6ff3d" stroke="none"/>
+    <line x1="40" y1="56" x2="40" y2="74"/><line x1="60" y1="56" x2="60" y2="74"/>
+    <g><animateTransform attributeName="transform" type="rotate" values="0 50 56;6 50 56;0 50 56" dur="2.4s" repeatCount="indefinite"/>
+    <line x1="34" y1="56" x2="16" y2="48" stroke="#8fd6ff"/><line x1="66" y1="56" x2="84" y2="64" stroke="#8fd6ff"/></g>
+  </g></svg>`,
+  pulldown:`<svg viewBox="0 0 100 100"><g stroke="#c6ff3d" stroke-width="4" fill="none" stroke-linecap="round">
+    <circle cx="50" cy="52" r="6" fill="#c6ff3d" stroke="none"/><line x1="50" y1="58" x2="50" y2="80"/>
+    <g><animateTransform attributeName="transform" type="translate" values="0 -14;0 0;0 -14" dur="1.8s" repeatCount="indefinite"/>
+    <line x1="50" y1="58" x2="36" y2="46"/><line x1="50" y1="58" x2="64" y2="46"/>
+    <rect x="28" y="26" width="44" height="6" rx="3" fill="#8fd6ff" stroke="none"/>
+    <line x1="38" y1="46" x2="38" y2="32"/><line x1="62" y1="46" x2="62" y2="32"/></g>
+  </g></svg>`,
+  row:`<svg viewBox="0 0 100 100"><g stroke="#c6ff3d" stroke-width="4" fill="none" stroke-linecap="round">
+    <circle cx="40" cy="42" r="6" fill="#c6ff3d" stroke="none"/><line x1="40" y1="48" x2="40" y2="72"/>
+    <g><animateTransform attributeName="transform" type="translate" values="18 0;0 0;18 0" dur="1.7s" repeatCount="indefinite"/>
+    <line x1="40" y1="54" x2="62" y2="54"/><rect x="62" y="50" width="6" height="9" rx="2" fill="#8fd6ff" stroke="none"/></g>
+    <line x1="82" y1="30" x2="82" y2="78" stroke="#2b3342" stroke-width="3"/>
+  </g></svg>`,
+  curl:`<svg viewBox="0 0 100 100"><g stroke="#c6ff3d" stroke-width="4" fill="none" stroke-linecap="round">
+    <circle cx="50" cy="30" r="6" fill="#c6ff3d" stroke="none"/><line x1="50" y1="36" x2="50" y2="68"/>
+    <line x1="50" y1="46" x2="40" y2="58"/>
+    <g style="transform-origin:40px 58px"><animateTransform attributeName="transform" type="rotate" values="0 40 58;-120 40 58;0 40 58" dur="1.8s" repeatCount="indefinite"/>
+    <line x1="40" y1="58" x2="40" y2="78"/><rect x="32" y="78" width="16" height="6" rx="3" fill="#8fd6ff" stroke="none"/></g>
+  </g></svg>`
+};
+
+/* ---------- EQUIPMENT ICONS ---------- */
+const EQ = {
+  machine:`<svg viewBox="0 0 40 40" fill="none" stroke="#8fd6ff" stroke-width="2.4"><rect x="7" y="8" width="20" height="24" rx="2"/><line x1="27" y1="14" x2="34" y2="14"/><line x1="27" y1="24" x2="34" y2="24"/><circle cx="34" cy="14" r="2.5" fill="#8fd6ff"/></svg>`,
+  dumbbell:`<svg viewBox="0 0 40 40" fill="none" stroke="#8fd6ff" stroke-width="2.4" stroke-linecap="round"><line x1="14" y1="20" x2="26" y2="20"/><line x1="10" y1="14" x2="10" y2="26"/><line x1="14" y1="12" x2="14" y2="28"/><line x1="26" y1="12" x2="26" y2="28"/><line x1="30" y1="14" x2="30" y2="26"/></svg>`,
+  cable:`<svg viewBox="0 0 40 40" fill="none" stroke="#8fd6ff" stroke-width="2.4" stroke-linecap="round"><line x1="10" y1="6" x2="10" y2="34"/><path d="M10 10 Q22 12 22 22"/><rect x="18" y="22" width="8" height="4" rx="1"/></svg>`,
+  barbell:`<svg viewBox="0 0 40 40" fill="none" stroke="#8fd6ff" stroke-width="2.4" stroke-linecap="round"><line x1="8" y1="20" x2="32" y2="20"/><line x1="8" y1="14" x2="8" y2="26"/><line x1="12" y1="12" x2="12" y2="28"/><line x1="28" y1="12" x2="28" y2="28"/><line x1="32" y1="14" x2="32" y2="26"/></svg>`,
+  body:`<svg viewBox="0 0 40 40" fill="none" stroke="#8fd6ff" stroke-width="2.4" stroke-linecap="round"><circle cx="20" cy="10" r="4"/><line x1="20" y1="14" x2="20" y2="26"/><line x1="12" y1="18" x2="28" y2="18"/><line x1="20" y1="26" x2="14" y2="34"/><line x1="20" y1="26" x2="26" y2="34"/></svg>`
+};
+const EQLABEL={machine:"Máquina",dumbbell:"Halteres",cable:"Cabo/Polia",barbell:"Barra",body:"Peso corporal"};
+
+/* ---------- MUSCLE MAP ---------- */
+const ZONES=[
+ // front (cx~50)
+ {k:'frontDelt',v:'f',s:'<ellipse cx="35" cy="70" rx="7" ry="6"/><ellipse cx="65" cy="70" rx="7" ry="6"/>'},
+ {k:'sideDelt',v:'f',s:'<ellipse cx="28" cy="72" rx="5" ry="7"/><ellipse cx="72" cy="72" rx="5" ry="7"/>'},
+ {k:'chest',v:'f',s:'<rect x="38" y="76" width="11" height="15" rx="3"/><rect x="51" y="76" width="11" height="15" rx="3"/>'},
+ {k:'biceps',v:'f',s:'<ellipse cx="27" cy="90" rx="5" ry="9"/><ellipse cx="73" cy="90" rx="5" ry="9"/>'},
+ {k:'abs',v:'f',s:'<rect x="42" y="94" width="16" height="26" rx="4"/>'},
+ {k:'obliques',v:'f',s:'<rect x="36" y="96" width="5" height="20" rx="2"/><rect x="59" y="96" width="5" height="20" rx="2"/>'},
+ {k:'forearm',v:'f',s:'<ellipse cx="24" cy="110" rx="4" ry="10"/><ellipse cx="76" cy="110" rx="4" ry="10"/>'},
+ {k:'quads',v:'f',s:'<rect x="38" y="126" width="10" height="34" rx="4"/><rect x="52" y="126" width="10" height="34" rx="4"/>'},
+ // back (cx~150)
+ {k:'traps',v:'b',s:'<path d="M140 64 L150 58 L160 64 L156 78 L144 78 Z"/>'},
+ {k:'rearDelt',v:'b',s:'<ellipse cx="132" cy="72" rx="6" ry="6"/><ellipse cx="168" cy="72" rx="6" ry="6"/>'},
+ {k:'upperBack',v:'b',s:'<rect x="138" y="78" width="24" height="14" rx="3"/>'},
+ {k:'triceps',v:'b',s:'<ellipse cx="127" cy="90" rx="5" ry="9"/><ellipse cx="173" cy="90" rx="5" ry="9"/>'},
+ {k:'lats',v:'b',s:'<path d="M138 92 L146 92 L143 116 L136 108 Z"/><path d="M162 92 L154 92 L157 116 L164 108 Z"/>'},
+ {k:'lowerBack',v:'b',s:'<rect x="142" y="112" width="16" height="14" rx="3"/>'},
+ {k:'glutes',v:'b',s:'<rect x="138" y="128" width="11" height="14" rx="4"/><rect x="151" y="128" width="11" height="14" rx="4"/>'},
+ {k:'hamstrings',v:'b',s:'<rect x="138" y="144" width="10" height="26" rx="4"/><rect x="152" y="144" width="10" height="26" rx="4"/>'},
+ {k:'calves',v:'b',s:'<ellipse cx="143" cy="182" rx="5" ry="11"/><ellipse cx="157" cy="182" rx="5" ry="11"/>'}
+];
+const MUSNAME={chest:'Peitoral',frontDelt:'Deltoide ant.',sideDelt:'Deltoide lat.',rearDelt:'Deltoide post.',
+ biceps:'Bíceps',triceps:'Tríceps',forearm:'Antebraço',abs:'Abdómen',obliques:'Oblíquos',
+ lats:'Dorsal',upperBack:'Costas sup.',traps:'Trapézio',lowerBack:'Lombar',glutes:'Glúteo',
+ quads:'Quadríceps',hamstrings:'Posteriores',calves:'Panturrilha'};
+
+function bodySVG(pri,sec){
+  const outline=`
+   <path d="M50 55 q-13 0 -13 14 q0 8 3 22 q-4 20 -3 40 q0 22 4 36 q0 16 -2 28 M50 55 q13 0 13 14 q0 8 -3 22 q4 20 3 40 q0 22 -4 36 q0 16 2 28"
+     fill="none" stroke="#2b3342" stroke-width="2"/>
+   <circle cx="50" cy="46" r="9" fill="none" stroke="#2b3342" stroke-width="2"/>
+   <path d="M150 55 q-13 0 -13 14 q0 8 3 22 q-4 20 -3 40 q0 22 4 36 q0 16 -2 28 M150 55 q13 0 13 14 q0 8 -3 22 q4 20 3 40 q0 22 -4 36 q0 16 2 28"
+     fill="none" stroke="#2b3342" stroke-width="2"/>
+   <circle cx="150" cy="46" r="9" fill="none" stroke="#2b3342" stroke-width="2"/>
+   <text x="50" y="214" fill="#5f6778" font-size="9" text-anchor="middle" font-weight="700">FRENTE</text>
+   <text x="150" y="214" fill="#5f6778" font-size="9" text-anchor="middle" font-weight="700">COSTAS</text>`;
+  let zones='';
+  ZONES.forEach(z=>{
+    let fill='#232a38',op='1';
+    if(pri.includes(z.k)){fill='#c6ff3d';}
+    else if(sec.includes(z.k)){fill='#4a7a2a';}
+    zones+=`<g fill="${fill}" opacity="${op}" stroke="#0d0f14" stroke-width=".5">${z.s}</g>`;
+  });
+  return `<svg viewBox="0 0 200 220">${zones}${outline}</svg>`;
+}
+
+/* ---------- EXERCISE DATABASE ---------- */
+const EX = {
+ legpress:{nPT:'Leg Press',nEN:'Leg Press',eq:'machine',anim:'legpress',
+   pri:['quads','glutes'],sec:['hamstrings','calves'],
+   steps:['Senta com as costas e a bacia totalmente apoiadas no encosto.','Coloca os pés na plataforma à largura dos ombros, a meia altura.','Destrava as travas de segurança e controla a descida.','Desce até os joelhos ficarem a ~90°, sem tirar a lombar do encosto.','Empurra pela planta do pé até quase estender, sem travar os joelhos.'],
+   err:['Tirar a lombar do encosto no fundo (arredonda a coluna).','Travar/estalar os joelhos no topo.','Amplitude curta demais — descer pouco.','Joelhos a colapsar para dentro.'],
+   adj:['Encosto: reclinado o suficiente para a bacia ficar apoiada.','Pés mais altos = mais glúteo/posterior; mais baixos = mais quadríceps.','Ajusta as travas de segurança à tua amplitude confortável.'],
+   safe:['Mantém sempre a lombar colada ao encosto — chave para as tuas costas.','Nunca desças ao ponto de a bacia enrolar.','Usa as travas; não confies só nas mãos.'],
+   breath:'Inspira ao descer, expira ao empurrar.'},
+ goblet:{nPT:'Agachamento Goblet',nEN:'Goblet Squat',eq:'dumbbell',anim:'squat',
+   pri:['quads','glutes'],sec:['abs','hamstrings'],
+   steps:['Segura um haltere na vertical junto ao peito, cotovelos apontados para baixo.','Pés à largura dos ombros, pontas ligeiramente para fora.','Puxa o ar, contrai o abdómen e desce entre as pernas.','Desce até coxas paralelas, peito erguido e coluna neutra.','Empurra o chão e sobe, apertando os glúteos no topo.'],
+   err:['Inclinar o tronco à frente (sobrecarrega a lombar).','Calcanhares a sair do chão.','Joelhos para dentro.','Descer rápido sem controlo.'],
+   adj:['Peso: começa leve, é ótimo para reaprender o padrão.','Se falta mobilidade, eleva os calcanhares em anilhas de 2,5 kg.'],
+   safe:['Abdómen contraído protege a lombar durante todo o movimento.','Coluna neutra — nem arqueada nem enrolada.'],
+   breath:'Inspira em pé, segura na descida, expira ao subir.'},
+ legext:{nPT:'Cadeira Extensora',nEN:'Leg Extension',eq:'machine',anim:'legext',
+   pri:['quads'],sec:[],
+   steps:['Ajusta o encosto para o joelho alinhar com o eixo da máquina.','Almofada apoiada na parte baixa da canela, acima do pé.','Segura os apoios laterais.','Estende as pernas de forma controlada até quase à extensão total.','Segura 1s no topo e desce devagar.'],
+   err:['Balançar o corpo para ajudar (usar impulso).','Descer a carga em queda livre.','Hiperestender e bater a articulação no topo.'],
+   adj:['Encosto: joelho alinhado ao pivô da máquina.','Almofada logo acima do tornozelo, não sobre o pé.'],
+   safe:['Movimento lento na fase negativa protege o joelho.','Sem impulso — o quadríceps faz o trabalho.'],
+   breath:'Expira ao estender, inspira ao descer.'},
+ legcurl_l:{nPT:'Mesa Flexora (deitado)',nEN:'Lying Leg Curl',eq:'machine',anim:'legcurl',
+   pri:['hamstrings'],sec:['calves'],
+   steps:['Deita de barriga para baixo, joelhos logo além da borda do banco.','Almofada apoiada no tendão de Aquiles, acima do calcanhar.','Segura os apoios e mantém a bacia colada ao banco.','Flexiona os joelhos puxando os calcanhares aos glúteos.','Segura no topo e desce controlando.'],
+   err:['Levantar a bacia do banco (arqueia a lombar).','Usar impulso da bacia.','Amplitude curta.'],
+   adj:['Almofada acima do calcanhar, não sobre a panturrilha.','Ajusta o comprimento para o joelho ficar na borda.'],
+   safe:['Bacia sempre no banco — evita tensão na lombar.','Controla a descida.'],
+   breath:'Expira ao flexionar, inspira ao voltar.'},
+ calf_s:{nPT:'Elevação de Panturrilha em Pé',nEN:'Standing Calf Raise',eq:'machine',anim:'calf',
+   pri:['calves'],sec:[],
+   steps:['Ombros sob as almofadas, ponta dos pés na plataforma.','Deixa os calcanhares descerem abaixo da linha dos dedos (alongar).','Sobe na ponta dos pés o mais alto possível.','Segura 1s no topo e desce devagar.'],
+   err:['Amplitude curta — não alongar em baixo.','Saltar em vez de controlar.','Joelhos muito flexionados.'],
+   adj:['Almofadas à altura dos ombros, sem encolher o pescoço.'],
+   safe:['Movimento controlado, sem ressaltos bruscos.'],
+   breath:'Expira ao subir, inspira ao descer.'},
+ plank:{nPT:'Prancha',nEN:'Plank',eq:'body',anim:'plank',
+   pri:['abs'],sec:['obliques','lowerBack','frontDelt'],
+   steps:['Antebraços no chão, cotovelos sob os ombros.','Pés à largura da bacia, corpo em linha reta.','Contrai abdómen e glúteos, bacia levemente enrolada.','Segura o tempo alvo respirando normalmente.'],
+   err:['Bacia muito alta (perde tensão) ou muito baixa (arqueia lombar).','Prender a respiração.','Ombros encolhidos.'],
+   adj:['Se difícil, apoia os joelhos; se fácil, adiciona anilha nas costas.'],
+   safe:['Linha reta ombro-bacia-tornozelo protege a lombar.','Para se sentires a lombar ceder.'],
+   breath:'Respira de forma contínua e lenta — nunca prendas o ar.'},
+ dbbench:{nPT:'Supino com Halteres',nEN:'Dumbbell Bench Press',eq:'dumbbell',anim:'benchpress',
+   pri:['chest'],sec:['frontDelt','triceps'],
+   steps:['Deita no banco com os halteres apoiados nas coxas.','Leva os halteres à altura do peito, cotovelos a ~45°.','Escápulas retraídas, pés firmes no chão.','Empurra os halteres para cima até quase estender.','Desce controlando até sentir alongar o peito.'],
+   err:['Cotovelos abertos a 90° (stress no ombro).','Arquear muito a lombar.','Bater os halteres no topo.'],
+   adj:['Banco plano; escápulas encaixadas para trás.','Pega neutra alivia os ombros se tiveres desconforto.'],
+   safe:['Não arquees a lombar em excesso.','Desce só até a amplitude confortável do ombro.'],
+   breath:'Inspira ao descer, expira ao empurrar.'},
+ dbohp:{nPT:'Desenvolvimento com Halteres',nEN:'Dumbbell Shoulder Press',eq:'dumbbell',anim:'ohp',
+   pri:['frontDelt'],sec:['sideDelt','triceps'],
+   steps:['Sentado com encosto vertical, halteres à altura dos ombros.','Punhos neutros, cotovelos ligeiramente à frente.','Empurra para cima até quase estender, sem travar.','Desce controlando até os cotovelos ao nível dos ombros.'],
+   err:['Arquear a lombar para empurrar mais peso.','Descer pouco (meia amplitude).','Cotovelos demasiado atrás.'],
+   adj:['Encosto na vertical e apoiado para proteger a lombar.','Começa leve — ombro é articulação sensível.'],
+   safe:['Lombar apoiada no encosto evita compensação.','Sem dor no ombro — reduz amplitude se necessário.'],
+   breath:'Inspira em baixo, expira ao empurrar.'},
+ pecdeck:{nPT:'Peck Deck / Crucifixo Máquina',nEN:'Pec Deck / Machine Fly',eq:'machine',anim:'benchpress',
+   pri:['chest'],sec:['frontDelt'],
+   steps:['Ajusta o assento para as pegas ficarem à altura do peito.','Costas apoiadas, antebraços nas almofadas.','Junta os braços à frente contraindo o peito.','Segura 1s e volta controlando sem bater os pesos.'],
+   err:['Assento mal ajustado (pegas altas demais).','Usar impulso.','Encolher os ombros.'],
+   adj:['Altura do assento = pegas ao nível do meio do peito.','Amplitude de abertura confortável para o ombro.'],
+   safe:['Não force a abertura para trás do plano do corpo.'],
+   breath:'Expira ao juntar, inspira ao abrir.'},
+ lateral:{nPT:'Elevação Lateral',nEN:'Lateral Raise',eq:'dumbbell',anim:'lateral',
+   pri:['sideDelt'],sec:['traps'],
+   steps:['Em pé, halteres ao lado do corpo, cotovelos levemente flexionados.','Eleva os braços para os lados até à altura dos ombros.','Lidera o movimento com os cotovelos, não com as mãos.','Desce devagar controlando.'],
+   err:['Usar peso a mais e balançar o corpo.','Subir acima dos ombros e encolher o trapézio.','Descer em queda livre.'],
+   adj:['Carga leve — este é um isolador, técnica manda.'],
+   safe:['Sem impulso; se balanças, baixa o peso.'],
+   breath:'Expira ao subir, inspira ao descer.'},
+ pushdown:{nPT:'Tríceps na Polia',nEN:'Triceps Pushdown',eq:'cable',anim:'pushdown',
+   pri:['triceps'],sec:[],
+   steps:['Cabo no alto, pega a barra/corda com pega pronada.','Cotovelos junto ao tronco, fixos.','Estende os cotovelos empurrando para baixo.','Segura 1s em baixo e sobe controlando.'],
+   err:['Afastar os cotovelos do corpo.','Inclinar o tronco para empurrar.','Meia amplitude.'],
+   adj:['Altura da polia no topo.','Corda permite mais amplitude e contração.'],
+   safe:['Cotovelos fixos protegem o ombro e isolam o tríceps.'],
+   breath:'Expira ao estender, inspira ao subir.'},
+ pallof:{nPT:'Pallof Press',nEN:'Pallof Press',eq:'cable',anim:'pallof',
+   pri:['obliques','abs'],sec:[],
+   steps:['De lado para a polia (altura do peito), segura a pega com as duas mãos.','Afasta-te para criar tensão, pés à largura dos ombros.','Empurra a pega à frente resistindo à rotação.','Segura 2s e volta ao peito. Faz os dois lados.'],
+   err:['Deixar o tronco rodar para a polia.','Prender a respiração.','Braços a fazer o trabalho em vez do core.'],
+   adj:['Carga leve — é anti-rotação, não força de braço.','Polia à altura do peito.'],
+   safe:['Excelente para estabilizar a coluna — ideal para as tuas costas.'],
+   breath:'Expira ao empurrar, respira normal na retenção.'},
+ hipthrust:{nPT:'Elevação Pélvica (máquina)',nEN:'Hip Thrust (machine)',eq:'machine',anim:'hipthrust',
+   pri:['glutes'],sec:['hamstrings','quads'],
+   steps:['Costas apoiadas na almofada, almofada de carga sobre a bacia.','Pés à largura dos ombros, calcanhares firmes.','Estende a bacia para cima contraindo os glúteos.','Topo: corpo em linha, sem hiperestender a lombar.','Desce controlando.'],
+   err:['Hiperestender a lombar no topo (arquear demais).','Empurrar com os dedos dos pés em vez dos calcanhares.','Amplitude curta.'],
+   adj:['Almofada sobre a bacia, não sobre o abdómen.','Pés na posição que sentes mais o glúteo.'],
+   safe:['O movimento vem da bacia, não da lombar — protege as costas.','Costelas para baixo no topo.'],
+   breath:'Expira ao subir, inspira ao descer.'},
+ dbrdl:{nPT:'Levantamento Terra Romeno c/ Halteres',nEN:'Dumbbell Romanian Deadlift',eq:'dumbbell',anim:'hinge',
+   pri:['hamstrings','glutes'],sec:['lowerBack','forearm'],
+   steps:['Em pé, halteres à frente das coxas, joelhos levemente flexionados.','Coluna neutra, peito erguido, escápulas encaixadas.','Empurra a bacia para trás descendo os halteres junto às pernas.','Desce até sentir alongar os posteriores (não mais).','Volta empurrando a bacia à frente, apertando os glúteos.'],
+   err:['ARREDONDAR a lombar — o erro mais perigoso.','Descer demasiado sem mobilidade.','Transformar em agachamento (joelhos à frente).'],
+   adj:['Carga LEVE e sobe devagar — técnica é prioridade absoluta.','Halteres deslizam junto às pernas.'],
+   safe:['CUIDADO COSTAS: coluna sempre neutra. Se a lombar reclamar, para e troca por Mesa Flexora extra.','No Bloco 3 mantém RPE 8 no máximo — não vira força bruta.'],
+   breath:'Inspira ao descer, expira ao subir.'},
+ legcurl_seat:{nPT:'Mesa Flexora (sentado)',nEN:'Seated Leg Curl',eq:'machine',anim:'legcurl',
+   pri:['hamstrings'],sec:['calves'],
+   steps:['Ajusta o encosto e a almofada das coxas.','Almofada inferior sobre o tendão de Aquiles.','Flexiona os joelhos puxando os calcanhares para baixo/trás.','Segura no fim e volta controlando.'],
+   err:['Bacia a deslizar para a frente.','Amplitude curta.','Descer sem controlo.'],
+   adj:['Almofada das coxas firme para fixar a bacia.','Encosto de forma a apoiar bem as costas.'],
+   safe:['Bacia fixa protege a lombar.'],
+   breath:'Expira ao flexionar, inspira ao voltar.'},
+ legpress_h:{nPT:'Leg Press (pés altos)',nEN:'Leg Press (high stance)',eq:'machine',anim:'legpress',
+   pri:['glutes','hamstrings'],sec:['quads'],
+   steps:['Mesma configuração do leg press, mas pés altos na plataforma.','Costas e bacia apoiadas no encosto.','Desce controlando com joelhos a ~90°.','Empurra pelos calcanhares para focar glúteo e posterior.'],
+   err:['Tirar a lombar do encosto.','Travar os joelhos no topo.','Pés altos demais causando desconforto no joelho.'],
+   adj:['Pés altos = mais cadeia posterior.','Lombar colada ao encosto sempre.'],
+   safe:['Empurra pelos calcanhares; lombar apoiada.'],
+   breath:'Inspira ao descer, expira ao empurrar.'},
+ calf_seat:{nPT:'Elevação de Panturrilha Sentado',nEN:'Seated Calf Raise',eq:'machine',anim:'calf',
+   pri:['calves'],sec:[],
+   steps:['Sentado, joelhos sob as almofadas, ponta dos pés na plataforma.','Desce os calcanhares abaixo da linha (alongar).','Sobe na ponta dos pés o máximo possível.','Segura e desce devagar.'],
+   err:['Amplitude curta.','Ressaltar em vez de controlar.'],
+   adj:['Almofadas firmes sobre a parte baixa das coxas.'],
+   safe:['Controla a fase de alongamento.'],
+   breath:'Expira ao subir, inspira ao descer.'},
+ birddog:{nPT:'Bird-dog',nEN:'Bird-dog',eq:'body',anim:'birddog',
+   pri:['lowerBack','glutes'],sec:['abs','rearDelt'],
+   steps:['Em quatro apoios: mãos sob os ombros, joelhos sob a bacia.','Contrai o abdómen e mantém a coluna neutra.','Estende o braço direito e a perna esquerda em simultâneo.','Segura 2s, volta e alterna. Bacia estável o tempo todo.'],
+   err:['Rodar/inclinar a bacia ao estender.','Arquear a lombar.','Perder o equilíbrio por ir rápido.'],
+   adj:['Movimento lento; imagina um copo de água nas costas.'],
+   safe:['Excelente para estabilidade lombar — reforça exatamente o que te protege sentado 8h.'],
+   breath:'Expira ao estender, inspira ao recolher.'},
+ pulldown:{nPT:'Puxada na Polia Alta',nEN:'Lat Pulldown',eq:'cable',anim:'pulldown',
+   pri:['lats'],sec:['biceps','rearDelt'],
+   steps:['Ajusta a almofada das coxas para fixar o corpo.','Pega a barra um pouco mais larga que os ombros.','Peito erguido, ligeira inclinação para trás.','Puxa a barra até ao peito, cotovelos para baixo e para trás.','Sobe controlando até quase estender os braços.'],
+   err:['Puxar atrás da nuca.','Balançar o tronco para gerar impulso.','Encolher os ombros em vez de baixar as escápulas.'],
+   adj:['Almofada das coxas firme.','Pega neutra é mais amigável para os ombros.'],
+   safe:['Puxa sempre à frente (ao peito), nunca atrás da nuca.'],
+   breath:'Expira ao puxar, inspira ao subir.'},
+ csrow:{nPT:'Remada com Apoio de Peito',nEN:'Chest-Supported Row',eq:'machine',anim:'row',
+   pri:['upperBack','lats'],sec:['biceps','rearDelt'],
+   steps:['Peito apoiado na almofada, pés firmes.','Pega as alças, braços estendidos.','Puxa os cotovelos para trás, apertando as escápulas.','Segura 1s e volta controlando.'],
+   err:['Descolar o peito da almofada (compensar com a lombar).','Encolher os ombros.','Usar impulso.'],
+   adj:['Altura do assento para as alças ficarem à altura do abdómen.','Peito sempre apoiado.'],
+   safe:['Apoio de peito TIRA a carga da lombar — ideal para ti.'],
+   breath:'Expira ao puxar, inspira ao voltar.'},
+ mrow:{nPT:'Remada na Máquina',nEN:'Machine Row',eq:'machine',anim:'row',
+   pri:['upperBack','lats'],sec:['biceps'],
+   steps:['Ajusta o assento e o apoio de peito.','Pega as alças com braços estendidos.','Puxa até as mãos ao tronco, escápulas juntas.','Volta controlando a amplitude completa.'],
+   err:['Inclinar o tronco para trás com a lombar.','Amplitude curta.','Ombros encolhidos.'],
+   adj:['Apoio de peito ajustado à altura do esterno.','Pega neutra para conforto do ombro.'],
+   safe:['Tronco apoiado protege a coluna.'],
+   breath:'Expira ao puxar, inspira ao voltar.'},
+ facepull:{nPT:'Face Pull',nEN:'Face Pull',eq:'cable',anim:'row',
+   pri:['rearDelt'],sec:['traps','upperBack'],
+   steps:['Corda na polia à altura do rosto.','Pega a corda com polegares para trás.','Puxa a corda em direção à testa, abrindo as mãos.','Cotovelos altos; aperta a parte de trás dos ombros.','Volta controlando.'],
+   err:['Puxar demasiado baixo (vira remada).','Usar peso a mais e perder a forma.','Cotovelos a cair.'],
+   adj:['Polia à altura dos olhos.','Carga leve — foco em qualidade.'],
+   safe:['Ótimo para saúde do ombro e postura — bom contra o trabalho sentado.'],
+   breath:'Expira ao puxar, inspira ao voltar.'},
+ dbcurl:{nPT:'Rosca com Halteres',nEN:'Dumbbell Curl',eq:'dumbbell',anim:'curl',
+   pri:['biceps'],sec:['forearm'],
+   steps:['Em pé, halteres ao lado do corpo, palmas à frente.','Cotovelos fixos junto ao tronco.','Flexiona subindo os halteres até aos ombros.','Segura 1s e desce controlando totalmente.'],
+   err:['Balançar o corpo/lombar para subir.','Mover os cotovelos à frente.','Descer sem controlo.'],
+   adj:['Carga que permita forma limpa em todas as reps.'],
+   safe:['Sem balanço da lombar — se balanças, baixa o peso.'],
+   breath:'Expira ao subir, inspira ao descer.'},
+ hammer:{nPT:'Rosca Martelo',nEN:'Hammer Curl',eq:'dumbbell',anim:'curl',
+   pri:['biceps','forearm'],sec:[],
+   steps:['Em pé, halteres com pega neutra (palmas viradas uma para a outra).','Cotovelos fixos ao lado do corpo.','Flexiona mantendo a pega neutra até aos ombros.','Desce controlando.'],
+   err:['Rodar o punho durante o movimento.','Impulso da lombar.','Cotovelos a avançar.'],
+   adj:['Pega neutra o tempo todo.'],
+   safe:['Punho neutro alivia o cotovelo; sem balanço.'],
+   breath:'Expira ao subir, inspira ao descer.'}
+};
+
+/* ---------- PROGRAM STRUCTURE (per day, per block) ---------- */
+/* prog: {sets, reps, rpe, load} per block key b1/b2/b3/dl */
+const DAYS = [
+ {id:'d1',name:'Dia 1',focus:'Inferior A · Quadríceps',warm:'6-8 min bike/esteira leve + 1-2 séries de aproximação no 1º exercício.',
+  items:[
+   {ex:'legpress',b1:{s:4,r:'12',rpe:'6-8',l:'60 kg'},b2:{s:4,r:'10',rpe:'7-8',l:'base +15-20 kg'},b3:{s:5,r:'6-8',rpe:'8-9',l:'pesada'},dl:{s:2,r:'10',rpe:'5-6',l:'carga B2'}},
+   {ex:'goblet',b1:{s:3,r:'12',rpe:'7',l:'14 kg'},b2:{s:3,r:'10',rpe:'7-8',l:'base +4-6 kg'},b3:{s:4,r:'8',rpe:'8',l:'pesada'},dl:{s:2,r:'10',rpe:'5-6',l:'carga B2'}},
+   {ex:'legext',b1:{s:3,r:'15',rpe:'7-8',l:'25 kg'},b2:{s:3,r:'12',rpe:'8',l:'base + carga'},b3:{s:4,r:'10',rpe:'8-9',l:'pesada'},dl:{s:2,r:'12',rpe:'5-6',l:'carga B2'}},
+   {ex:'legcurl_l',b1:{s:3,r:'15',rpe:'7-8',l:'25 kg'},b2:{s:3,r:'12',rpe:'8',l:'base + carga'},b3:{s:4,r:'10',rpe:'8-9',l:'pesada'},dl:{s:2,r:'12',rpe:'5-6',l:'carga B2'}},
+   {ex:'calf_s',b1:{s:4,r:'15',rpe:'8',l:'40 kg'},b2:{s:4,r:'12',rpe:'8',l:'base + carga'},b3:{s:4,r:'10',rpe:'9',l:'pesada'},dl:{s:2,r:'12',rpe:'5-6',l:'carga B2'}},
+   {ex:'plank',b1:{s:3,r:'30-45s',rpe:'—',l:'peso corp.'},b2:{s:3,r:'45-60s',rpe:'—',l:'peso corp.'},b3:{s:3,r:'45s',rpe:'—',l:'+anilha'},dl:{s:2,r:'30s',rpe:'—',l:'peso corp.'}}
+  ]},
+ {id:'d2',name:'Dia 2',focus:'Superior A · Push',warm:'6-8 min elíptica/remo leve + aproximação no supino.',
+  items:[
+   {ex:'dbbench',b1:{s:3,r:'12',rpe:'6-8',l:'14 kg/mão'},b2:{s:3,r:'10',rpe:'7-8',l:'base + carga'},b3:{s:4,r:'6-8',rpe:'8-9',l:'pesada'},dl:{s:2,r:'10',rpe:'5-6',l:'carga B2'}},
+   {ex:'dbohp',b1:{s:3,r:'12',rpe:'7',l:'10 kg/mão'},b2:{s:3,r:'10',rpe:'8',l:'base + carga'},b3:{s:4,r:'8',rpe:'8-9',l:'pesada'},dl:{s:2,r:'10',rpe:'5-6',l:'carga B2'}},
+   {ex:'pecdeck',b1:{s:3,r:'15',rpe:'7-8',l:'25 kg'},b2:{s:3,r:'12',rpe:'8',l:'base + carga'},b3:{s:4,r:'10',rpe:'9',l:'pesada'},dl:{s:2,r:'12',rpe:'5-6',l:'carga B2'}},
+   {ex:'lateral',b1:{s:3,r:'15',rpe:'7-8',l:'6 kg/mão'},b2:{s:3,r:'12',rpe:'8',l:'base + carga'},b3:{s:4,r:'12',rpe:'8',l:'pesada'},dl:{s:2,r:'12',rpe:'5-6',l:'carga B2'}},
+   {ex:'pushdown',b1:{s:3,r:'15',rpe:'8',l:'20 kg'},b2:{s:3,r:'12',rpe:'8',l:'base + carga'},b3:{s:4,r:'10',rpe:'9',l:'pesada'},dl:{s:2,r:'12',rpe:'5-6',l:'carga B2'}},
+   {ex:'pallof',b1:{s:3,r:'10/lado',rpe:'—',l:'15 kg'},b2:{s:3,r:'10/lado',rpe:'—',l:'base + carga'},b3:{s:3,r:'10/lado',rpe:'—',l:'pesada'},dl:{s:2,r:'8/lado',rpe:'—',l:'carga B2'}}
+  ]},
+ {id:'d3',name:'Dia 3',focus:'Inferior B · Cadeia posterior',warm:'6-8 min bike + mobilidade de bacia + aproximação leve na pélvica.',
+  items:[
+   {ex:'hipthrust',b1:{s:3,r:'12',rpe:'6-8',l:'40 kg'},b2:{s:3,r:'10',rpe:'7-8',l:'base + carga'},b3:{s:4,r:'8',rpe:'8-9',l:'pesada'},dl:{s:2,r:'10',rpe:'5-6',l:'carga B2'}},
+   {ex:'dbrdl',b1:{s:3,r:'12',rpe:'5-6',l:'12 kg/mão'},b2:{s:3,r:'10',rpe:'7',l:'base + carga'},b3:{s:4,r:'8',rpe:'7-8',l:'moderada'},dl:{s:2,r:'10',rpe:'5',l:'carga B2'}},
+   {ex:'legcurl_seat',b1:{s:3,r:'15',rpe:'7-8',l:'25 kg'},b2:{s:3,r:'12',rpe:'8',l:'base + carga'},b3:{s:4,r:'10',rpe:'9',l:'pesada'},dl:{s:2,r:'12',rpe:'5-6',l:'carga B2'}},
+   {ex:'legpress_h',b1:{s:3,r:'12',rpe:'7-8',l:'60 kg'},b2:{s:3,r:'10',rpe:'8',l:'base + carga'},b3:{s:4,r:'8',rpe:'8-9',l:'pesada'},dl:{s:2,r:'10',rpe:'5-6',l:'carga B2'}},
+   {ex:'calf_seat',b1:{s:3,r:'15',rpe:'8',l:'30 kg'},b2:{s:3,r:'12',rpe:'8',l:'base + carga'},b3:{s:4,r:'10',rpe:'9',l:'pesada'},dl:{s:2,r:'12',rpe:'5-6',l:'carga B2'}},
+   {ex:'birddog',b1:{s:3,r:'8/lado',rpe:'—',l:'peso corp.'},b2:{s:3,r:'10/lado',rpe:'—',l:'peso corp.'},b3:{s:3,r:'10/lado',rpe:'—',l:'peso corp.'},dl:{s:2,r:'8/lado',rpe:'—',l:'peso corp.'}}
+  ]},
+ {id:'d4',name:'Dia 4',focus:'Superior B · Pull',warm:'6-8 min remo/elíptica leve + aproximação na puxada.',
+  items:[
+   {ex:'pulldown',b1:{s:3,r:'12',rpe:'6-8',l:'40 kg'},b2:{s:3,r:'10',rpe:'7-8',l:'base + carga'},b3:{s:4,r:'6-8',rpe:'8-9',l:'pesada'},dl:{s:2,r:'10',rpe:'5-6',l:'carga B2'}},
+   {ex:'csrow',b1:{s:3,r:'12',rpe:'6-8',l:'30 kg'},b2:{s:3,r:'10',rpe:'7-8',l:'base + carga'},b3:{s:4,r:'8',rpe:'8-9',l:'pesada'},dl:{s:2,r:'10',rpe:'5-6',l:'carga B2'}},
+   {ex:'mrow',b1:{s:3,r:'12',rpe:'7-8',l:'35 kg'},b2:{s:3,r:'10',rpe:'8',l:'base + carga'},b3:{s:4,r:'10',rpe:'8',l:'pesada'},dl:{s:2,r:'10',rpe:'5-6',l:'carga B2'}},
+   {ex:'facepull',b1:{s:3,r:'15',rpe:'8',l:'15 kg'},b2:{s:3,r:'15',rpe:'8',l:'base + carga'},b3:{s:4,r:'12',rpe:'8',l:'pesada'},dl:{s:2,r:'15',rpe:'5-6',l:'carga B2'}},
+   {ex:'dbcurl',b1:{s:3,r:'12',rpe:'8',l:'10 kg/mão'},b2:{s:3,r:'12',rpe:'8',l:'base + carga'},b3:{s:4,r:'10',rpe:'8-9',l:'pesada'},dl:{s:2,r:'12',rpe:'5-6',l:'carga B2'}},
+   {ex:'hammer',b1:{s:3,r:'12',rpe:'8',l:'10 kg/mão'},b2:{s:3,r:'12',rpe:'8',l:'base + carga'},b3:{s:4,r:'10',rpe:'8-9',l:'pesada'},dl:{s:2,r:'12',rpe:'5-6',l:'carga B2'}}
+  ]}
+];
+
+const BLOCKS=[
+ {k:'b1',t:'Bloco 1',s:'Volume · Sem 1-4'},
+ {k:'b2',t:'Bloco 2',s:'Intensidade · Sem 5-8'},
+ {k:'b3',t:'Bloco 3',s:'Pesado · Sem 9-11'},
+ {k:'dl',t:'Deload',s:'Descarga · Sem 12'}
+];
+
+let curDay='d1', curBlock='b1', openCard=null, openTab={};
+
+function renderPills(){
+ document.getElementById('dayPills').innerHTML=DAYS.map(d=>
+  `<div class="pill ${d.id===curDay?'on':''}" onclick="setDay('${d.id}')">${d.name}<small>${d.focus.split(' · ')[1]}</small></div>`).join('');
+ document.getElementById('blockBar').innerHTML=BLOCKS.map(b=>
+  `<div class="bblk ${b.k===curBlock?'on':''}" onclick="setBlock('${b.k}')"><div class="bt">${b.t}</div><div class="bs">${b.s}</div></div>`).join('');
+}
+function setDay(id){curDay=id;openCard=null;renderPills();renderDay();window.scrollTo({top:0,behavior:'smooth'});}
+function setBlock(k){curBlock=k;renderPills();renderDay();}
+
+function ytLink(q){return 'https://www.youtube.com/results?search_query='+encodeURIComponent(q+' execução técnica');}
+
+function renderDay(){
+ const d=DAYS.find(x=>x.id===curDay);
+ document.getElementById('dayMeta').innerHTML=
+  `<div class="daymeta"><h2>${d.name}</h2><span class="tag foc">${d.focus}</span>
+   <span class="tag">${BLOCKS.find(b=>b.k===curBlock).t} · ${BLOCKS.find(b=>b.k===curBlock).s}</span></div>
+   <div class="warmup"><span>🔥</span><div><b>Aquecimento:</b> ${d.warm}</div></div>`;
+ document.getElementById('exList').innerHTML=d.items.map((it,i)=>card(it,i)).join('');
+}
+
+function card(it,i){
+ const e=EX[it.ex], p=it[curBlock];
+ const isOpen=openCard===i;
+ const tab=openTab[i]||'exec';
+ return `<div class="ex ${isOpen?'open':''}">
+  <div class="ex-head" onclick="toggle(${i})">
+   <div class="ex-ill">${ANIM[e.anim]}</div>
+   <div class="ex-t"><div class="n">${e.nPT}</div><div class="en">${e.nEN}</div>
+     <span class="eq">${EQ[e.eq]?'':''}${EQLABEL[e.eq]}</span></div>
+   <div class="ex-prog"><div class="sr">${p.s} × ${p.r}</div><div class="rpe">RPE ${p.rpe} · ${p.l}</div></div>
+   <div class="chev">▾</div>
+  </div>
+  <div class="ex-body">
+   <div class="pstrip">
+    <div class="pcol"><div class="l">Séries</div><div class="v">${p.s}</div></div>
+    <div class="pcol"><div class="l">Reps</div><div class="v">${p.r}</div></div>
+    <div class="pcol"><div class="l">RPE</div><div class="v acc">${p.rpe}</div></div>
+    <div class="pcol"><div class="l">Carga</div><div class="v">${p.l}</div></div>
+   </div>
+   <div class="tabs">
+    <div class="tab tv ${tab==='exec'?'on':''}" onclick="setTab(${i},'exec')">▶ Ver execução</div>
+    <div class="tab tm ${tab==='err'?'on':''}" onclick="setTab(${i},'err')">✕ Erros comuns</div>
+    <div class="tab tp ${tab==='prog'?'on':''}" onclick="setTab(${i},'prog')">📈 Progressão de carga</div>
+   </div>
+   <div class="panel">
+    <div class="panel-sec ${tab==='exec'?'on':''}">${execPanel(e)}</div>
+    <div class="panel-sec ${tab==='err'?'on':''}">${errPanel(e)}</div>
+    <div class="panel-sec ${tab==='prog'?'on':''}">${progPanel(it)}</div>
+   </div>
+  </div>
+ </div>`;
+}
+
+function execPanel(e){
+ return `<div class="exec-grid">
+  <div>
+   <div class="anim-box"><div class="anim-svg">${ANIM[e.anim]}</div><div class="anim-cap">Execução em loop</div></div>
+   <div class="body-box" style="margin-top:10px">
+    ${bodySVG(e.pri,e.sec)}
+    <div class="mus-leg"><span><i class="dot" style="background:#c6ff3d"></i>Principal</span><span><i class="dot" style="background:#4a7a2a"></i>Secundário</span></div>
+    <div class="mus-list">
+     <div class="row"><span class="k">Principais</span><span class="pri">${e.pri.map(m=>MUSNAME[m]).join(', ')||'—'}</span></div>
+     <div class="row"><span class="k">Secundários</span><span class="sec">${e.sec.map(m=>MUSNAME[m]).join(', ')||'—'}</span></div>
+    </div>
+   </div>
+  </div>
+  <div>
+   <h4 class="blk">🎯 Passo a passo</h4>
+   <ol class="steps">${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+   <h4 class="blk">⚙ Ajustes da máquina</h4>
+   <ul class="chk adj">${e.adj.map(s=>`<li>${s}</li>`).join('')}</ul>
+   <h4 class="blk">🛡 Segurança</h4>
+   <ul class="chk safe">${e.safe.map(s=>`<li>${s}</li>`).join('')}</ul>
+   <div class="breath"><span class="ic">🌬️</span><div class="t"><b>Respiração:</b> ${e.breath}</div></div>
+   <a class="ytbtn" href="${ytLink(e.nPT)}" target="_blank" rel="noopener">▶ Vídeo demonstrativo (YouTube)</a>
+  </div>
+ </div>`;
+}
+function errPanel(e){
+ return `<h4 class="blk">✕ Erros mais comuns</h4>
+  <ul class="chk err">${e.err.map(s=>`<li>${s}</li>`).join('')}</ul>
+  <div class="breath" style="margin-top:14px"><span class="ic">💡</span><div class="t">
+   Se sentires <b>dor articular ou lombar</b> (diferente de fadiga muscular), para a série e reduz a carga. Técnica &gt; ego.</div></div>`;
+}
+function progPanel(it){
+ const rows=BLOCKS.map(b=>{
+  const p=it[b.k];
+  return `<tr class="${b.k===curBlock?'cur':''}"><td>${b.t}</td><td>${p.s}</td><td>${p.r}</td><td>${p.rpe}</td><td>${p.l}</td></tr>`;
+ }).join('');
+ return `<h4 class="blk">📈 Progressão ao longo do ciclo</h4>
+  <table class="progtable"><thead><tr><th>Bloco</th><th>Séries</th><th>Reps</th><th>RPE</th><th>Carga</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="rule"><b>Regra de sobrecarga:</b> quando fizeres o <b>topo da faixa de reps</b> no RPE alvo em <span class="k">2 sessões seguidas</span>, aumenta —
+   compostos de tronco <span class="k">+2,5 kg</span> · compostos de perna <span class="k">+5 kg</span> · acessórios: adiciona <span class="k">reps</span> antes de peso.</div>
+  <div class="calnote">⚠️ Cargas marcadas como estimativa (kg) são de <b>calibração</b> — confirma o peso real na Semana 1 e regista no teu log. A partir daí, esses números viram a tua base.</div>`;
+}
+
+function toggle(i){openCard=openCard===i?null:i;renderDay();}
+function setTab(i,t){openTab[i]=t;openCard=i;renderDay();}
+
+renderPills();renderDay();
+</script>
+</body>
+</html>
